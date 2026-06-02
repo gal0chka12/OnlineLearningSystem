@@ -8,7 +8,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Добавление контекста базы данных
 builder.Services.AddDbContext<OnlineLearningSystemContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 // Добавление аутентификации с куками
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
