@@ -1,0 +1,233 @@
+@page
+@model OnlineLearningSystem.Pages.Public.Courses.AllModel
+@{
+    ViewData["Title"] = "Каталог курсов";
+}
+
+<div class="container mt-4">
+    <h1 class="display-6 mb-4">Каталог курсов</h1>
+
+    <!-- Форма фильтрации и поиска -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <!-- Поиск -->
+                <div class="col-md-4">
+                    <label class="form-label">Поиск</label>
+                    <input type="text" name="SearchString" class="form-control" value="@Model.SearchString" placeholder="Название или описание...">
+                </div>
+
+                <!-- Фильтр по категории -->
+                <div class="col-md-3">
+                    <label class="form-label">Категория</label>
+                    <select name="CategoryFilter" class="form-select">
+                        <option value="">Все категории</option>
+                        @foreach (var category in Model.Categories)
+                        {
+                            <option value="@category" selected="@(category == Model.CategoryFilter)">
+                                @category
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <!-- Фильтр по уровню -->
+                <div class="col-md-3">
+                    <label class="form-label">Уровень</label>
+                    <select name="LevelFilter" class="form-select">
+                        <option value="">Все уровни</option>
+                        @foreach (var level in Model.Levels)
+                        {
+                            <option value="@level" selected="@(level == Model.LevelFilter)">
+                                @level
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <!-- Сортировка -->
+                <div class="col-md-2">
+                    <label class="form-label">Сортировка</label>
+                    <select name="SortOrder" class="form-select">
+                        <option value="newest" selected="@(Model.SortOrder == "newest")">Сначала новые</option>
+                        <option value="oldest" selected="@(Model.SortOrder == "oldest")">Сначала старые</option>
+                        <option value="title_asc" selected="@(Model.SortOrder == "title_asc")">По названию А-Я</option>
+                        <option value="title_desc" selected="@(Model.SortOrder == "title_desc")">По названию Я-А</option>
+                        <option value="rating_desc" selected="@(Model.SortOrder == "rating_desc")">По рейтингу</option>
+                        <option value="students_desc" selected="@(Model.SortOrder == "students_desc")">По популярности</option>
+                    </select>
+                </div>
+
+                <!-- Кнопки -->
+                <div class="col-12 d-flex justify-content-end">
+                    <a href="/Public/Courses/All" class="btn btn-outline-secondary me-2">Сбросить</a>
+                    <button type="submit" class="btn btn-primary">Применить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Результаты -->
+    @if (!Model.Courses.Any())
+    {
+        <div class="alert alert-info">
+            По вашему запросу ничего не найдено.
+        </div>
+    }
+    else
+    {
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            @foreach (var course in Model.Courses)
+            {
+                <div class="col">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h5 class="card-title mb-0">@course.Title</h5>
+                                @if (course.Rating > 0)
+                                {
+                                    <span class="badge bg-warning text-dark">
+                                        <i class="bi bi-star-fill"></i> @course.Rating?.ToString("F1")
+                                    </span>
+                                }
+                            </div>
+                            
+                            @if (!string.IsNullOrEmpty(course.Category) || !string.IsNullOrEmpty(course.Level))
+                            {
+                                <div class="mb-2">
+                                    @if (!string.IsNullOrEmpty(course.Category))
+                                    {
+                                        <span class="badge bg-info me-1">@course.Category</span>
+                                    }
+                                    @if (!string.IsNullOrEmpty(course.Level))
+                                    {
+                                        <span class="badge bg-secondary">@course.Level</span>
+                                    }
+                                </div>
+                            }
+                            
+                            <p class="card-text text-muted">@(course.Description?.Length > 100 ? course.Description.Substring(0, 100) + "..." : course.Description)</p>
+                            
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="badge bg-primary">
+                                    <i class="bi bi-book"></i> @course.LessonsCount уроков
+                                </span>
+                                <span class="badge bg-success">
+                                    <i class="bi bi-pencil"></i> @course.TestsCount тестов
+                                </span>
+                                <span class="badge bg-info">
+                                    <i class="bi bi-people"></i> @course.StudentsCount
+                                </span>
+                            </div>
+                            
+                            <p class="small text-muted mb-0">
+                                Автор: @course.AuthorName
+                            </p>
+                        </div>
+                        <div class="card-footer bg-transparent border-top-0">
+                            <a href="/Courses/@course.Id" class="btn btn-outline-primary w-100">
+                                Перейти к курсу
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- Пагинация -->
+        if (Model.TotalPages > 1)
+        {
+            <nav aria-label="Page navigation" class="mt-4">
+                <ul class="pagination justify-content-center">
+                    <!-- Кнопка "Предыдущая" -->
+                    <li class="page-item @(Model.CurrentPage == 1 ? "disabled" : "")">
+                        <a class="page-link" href="@Url.Page("All", new { 
+                            CurrentPage = Model.CurrentPage - 1,
+                            SearchString = Model.SearchString,
+                            CategoryFilter = Model.CategoryFilter,
+                            LevelFilter = Model.LevelFilter,
+                            SortOrder = Model.SortOrder
+                        })" tabindex="-1" @(Model.CurrentPage == 1 ? "aria-disabled=true" : "")>
+                            <i class="bi bi-chevron-left"></i> Назад
+                        </a>
+                    </li>
+
+                    <!-- Номера страниц -->
+                    @{
+                        int startPage = Math.Max(1, Model.CurrentPage - 2);
+                        int endPage = Math.Min(Model.TotalPages, Model.CurrentPage + 2);
+                        
+                        if (startPage > 1)
+                        {
+                            <li class="page-item">
+                                <a class="page-link" href="@Url.Page("All", new { 
+                                    CurrentPage = 1,
+                                    SearchString = Model.SearchString,
+                                    CategoryFilter = Model.CategoryFilter,
+                                    LevelFilter = Model.LevelFilter,
+                                    SortOrder = Model.SortOrder
+                                })">1</a>
+                            </li>
+                            if (startPage > 2)
+                            {
+                                <li class="page-item disabled"><span class="page-link">...</span></li>
+                            }
+                        }
+
+                        for (int i = startPage; i <= endPage; i++)
+                        {
+                            <li class="page-item @(i == Model.CurrentPage ? "active" : "")">
+                                <a class="page-link" href="@Url.Page("All", new { 
+                                    CurrentPage = i,
+                                    SearchString = Model.SearchString,
+                                    CategoryFilter = Model.CategoryFilter,
+                                    LevelFilter = Model.LevelFilter,
+                                    SortOrder = Model.SortOrder
+                                })">@i</a>
+                            </li>
+                        }
+
+                        if (endPage < Model.TotalPages)
+                        {
+                            if (endPage < Model.TotalPages - 1)
+                            {
+                                <li class="page-item disabled"><span class="page-link">...</span></li>
+                            }
+                            <li class="page-item">
+                                <a class="page-link" href="@Url.Page("All", new { 
+                                    CurrentPage = Model.TotalPages,
+                                    SearchString = Model.SearchString,
+                                    CategoryFilter = Model.CategoryFilter,
+                                    LevelFilter = Model.LevelFilter,
+                                    SortOrder = Model.SortOrder
+                                })">@Model.TotalPages</a>
+                            </li>
+                        }
+                    }
+
+                    <!-- Кнопка "Следующая" -->
+                    <li class="page-item @(Model.CurrentPage == Model.TotalPages ? "disabled" : "")">
+                        <a class="page-link" href="@Url.Page("All", new { 
+                            CurrentPage = Model.CurrentPage + 1,
+                            SearchString = Model.SearchString,
+                            CategoryFilter = Model.CategoryFilter,
+                            LevelFilter = Model.LevelFilter,
+                            SortOrder = Model.SortOrder
+                        })">
+                            Вперед <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <!-- Информация о количестве -->
+            <div class="text-center text-muted mt-2">
+                Показано @(Math.Min(Model.CurrentPage * 9, Model.TotalCourses)) из @Model.TotalCourses курсов
+            </div>
+        }
+    }
+</div>
+
+@section Scripts {
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+}

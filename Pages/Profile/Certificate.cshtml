@@ -1,0 +1,156 @@
+@page
+@model OnlineLearningSystem.Pages.Profile.CertificateModel
+@{
+    ViewData["Title"] = "Сертификат";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            @if (!Model.CanGenerateCertificate)
+            {
+                <div class="alert alert-warning text-center">
+                    <h4>Сертификат недоступен</h4>
+                    <p>Для получения сертификата необходимо пройти все уроки и успешно сдать тесты.</p>
+                </div>
+            }
+            else
+            {
+                <div class="certificate-container" style="max-width: 900px; margin: 0 auto; background: white; border: 2px solid #1a5276; padding: 30px; font-family: 'Times New Roman', serif;">
+        
+                    <div style="display: flex; min-height: 300px;">
+            
+                        <!-- Левая колонка -->
+                        <div style="width: 35%; border-right: 2px solid #d4a017; padding-right: 20px; text-align: center;">
+                            <img src="/images/logo.png" alt="ИКМО" style="height: 80px; margin-bottom: 20px;">
+                            <div style="font-size: 14px; font-weight: bold; color: #1a5276; line-height: 1.4;">
+                                ИЗБИРАТЕЛЬНАЯ КОМИССИЯ<br>МОСКОВСКОЙ ОБЛАСТИ
+                            </div>
+                            <div style="font-size: 12px; color: #666; margin-top: 20px;">
+                                № @Model.Certificate.CertificateNumber
+                            </div>
+                        </div>
+            
+                        <!-- Правая колонка -->
+                        <div style="width: 65%; padding-left: 25px; text-align: center;">
+                            <div style="font-size: 32px; font-weight: bold; color: #d4a017; letter-spacing: 4px;">СЕРТИФИКАТ</div>
+                            <div style="font-size: 14px; color: #555; border-bottom: 1px solid #ddd; padding-bottom: 15px; margin-bottom: 20px;">о прохождении курса</div>
+                
+                            <div style="font-size: 22px; font-weight: bold; color: #1a5276; margin: 20px 0; text-transform: uppercase;">@Model.Certificate.UserName</div>
+                            <div style="font-size: 18px; font-weight: bold; color: #d4a017; margin: 15px 0;">«@Model.Certificate.CourseTitle»</div>
+                
+                            <div style="margin-top: 25px; text-align: left; padding: 10px 20px; background: #f9f9f9; border-radius: 8px;">
+                                <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px dashed #ddd;">
+                                    <span style="font-weight: bold;">Дата выдачи:</span>
+                                    <span>@Model.Certificate.CompletionDate.ToString("dd.MM.yyyy")</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; padding: 8px 0;">
+                                    <span style="font-weight: bold;">Результат:</span>
+                                    <span>@Model.Certificate.AverageScore%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+        
+                    <!-- Подписи -->
+                    <div style="display: flex; justify-content: space-between; margin-top: 30px; padding-top: 20px; border-top: 1px solid #ddd;">
+                        <div style="text-align: center; width: 30%;">
+                            <div style="width: 150px; height: 1px; background: #333; margin: 0 auto 8px;"></div>
+                            <div style="font-size: 13px; font-weight: bold;">Меркулов О.Н.</div>
+                            <div style="font-size: 11px;">Председатель ИКМО</div>
+                        </div>
+                        <div style="text-align: center; width: 30%;">
+                            <div style="width: 150px; height: 1px; background: #333; margin: 0 auto 8px;"></div>
+                            <div style="font-size: 13px; font-weight: bold;">Корнеева А.С.</div>
+                            <div style="font-size: 11px;">Секретарь ИКМО</div>
+                        </div>
+                        <div style="text-align: center; width: 30%;">
+                            <div style="display: inline-block; text-align: center; border: 2px solid #d4a017; border-radius: 50%; width: 70px; height: 70px; padding-top: 15px;">
+                                <i class="bi bi-award-fill" style="font-size: 28px; color: #d4a017;"></i>
+                                <div style="font-size: 10px; color: #d4a017;">М.П.</div>
+                            </div>
+                        </div>
+                    </div>
+        
+                </div>
+
+                <!-- Кнопки -->
+                <div class="text-center mt-4 no-print">
+                    <button onclick="printCertificate()" class="btn btn-primary">
+                        <i class="bi bi-printer"></i> Распечатать
+                    </button>
+                    <button onclick="saveCertificate()" class="btn btn-success">
+                        <i class="bi bi-download"></i> Сохранить как PDF
+                    </button>
+                    <a asp-page="CourseStatistics" asp-route-courseId="@Model.Certificate.CourseId" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left"></i> Назад
+                    </a>
+                </div>
+            }
+
+            @section Scripts {
+                <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    
+                <script>
+                    function printCertificate() {
+                        console.log("printCertificate вызван");
+            
+                        var certificateContent = document.querySelector('.certificate-container');
+                        console.log("Найден элемент:", certificateContent);
+            
+                        if (!certificateContent) {
+                            alert("Элемент сертификата не найден");
+                            return;
+                        }
+            
+                        var content = certificateContent.cloneNode(true);
+                        var printWindow = window.open('', '_blank');
+                        printWindow.document.write('<html>');
+                        printWindow.document.write('<head><title>Сертификат</title>');
+                        printWindow.document.write('<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">');
+                        printWindow.document.write('<style>');
+                        printWindow.document.write('body { margin: 0; padding: 20px; font-family: "Times New Roman", serif; }');
+                        printWindow.document.write('.no-print { display: none; }');
+                        printWindow.document.write('</style>');
+                        printWindow.document.write('</head><body>');
+                        printWindow.document.write(content.outerHTML);
+                        printWindow.document.write('</body></html>');
+                        printWindow.document.close();
+            
+                        printWindow.onload = function() {
+                            printWindow.print();
+                            printWindow.close();
+                        };
+                    }
+        
+                    function saveCertificate() {
+                        console.log("saveCertificate вызван");
+            
+                        var certificateContent = document.querySelector('.certificate-container');
+                        console.log("Найден элемент:", certificateContent);
+            
+                        if (!certificateContent) {
+                            alert("Элемент сертификата не найден");
+                            return;
+                        }
+            
+                        var content = certificateContent.cloneNode(true);
+                        var saveWindow = window.open('', '_blank');
+                        saveWindow.document.write('<html>');
+                        saveWindow.document.write('<head><title>Сертификат</title>');
+                        saveWindow.document.write('<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">');
+                        saveWindow.document.write('<style>');
+                        saveWindow.document.write('body { margin: 0; padding: 20px; font-family: "Times New Roman", serif; }');
+                        saveWindow.document.write('.no-print { display: none; }');
+                        saveWindow.document.write('</style>');
+                        saveWindow.document.write('</head><body>');
+                        saveWindow.document.write(content.outerHTML);
+                        saveWindow.document.write('</body></html>');
+                        saveWindow.document.close();
+            
+                        saveWindow.onload = function() {
+                            saveWindow.print();
+                        };
+                    }
+                </script>
+            }

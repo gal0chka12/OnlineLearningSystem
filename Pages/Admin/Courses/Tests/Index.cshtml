@@ -1,0 +1,73 @@
+@page
+@model OnlineLearningSystem.Pages.Admin.Courses.Tests.IndexModel
+@{
+    ViewData["Title"] = $"Тесты курса: {Model.CourseTitle}";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="display-6">Тесты курса</h1>
+            <h5 class="text-muted">@Model.CourseTitle</h5>
+        </div>
+        <div>
+            <a asp-page="/Admin/Courses/Index" class="btn btn-outline-secondary me-2">
+                <i class="bi bi-arrow-left"></i> К курсам
+            </a>
+            <a asp-page="Create" asp-route-courseId="@Model.CourseId" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Создать тест
+            </a>
+        </div>
+    </div>
+
+    @if (!Model.Tests.Any())
+    {
+        <div class="alert alert-info">
+            В этом курсе пока нет тестов. Нажмите "Создать тест", чтобы добавить первый тест.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Название теста</th>
+                        <th>Вопросов</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var test in Model.Tests)
+                    {
+                        <tr>
+                            <td>@test.Title</td>
+                            <td>@test.QuestionsCount</td>
+                            <td>
+                                <a asp-page="Edit" asp-route-id="@test.Id" asp-route-courseId="@Model.CourseId" class="btn btn-sm btn-outline-primary" title="Редактировать">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a asp-page="Questions/Index" asp-route-testId="@test.Id" asp-route-courseId="@Model.CourseId" class="btn btn-sm btn-outline-info" title="Вопросы">
+                                    <i class="bi bi-question-circle"></i>
+                                </a>
+                                @if (User.IsInRole("admin") || User.IsInRole("manager"))
+                                {
+                                    <form method="post" asp-page-handler="Delete" asp-route-id="@test.Id" asp-route-courseId="@Model.CourseId" style="display:inline;" 
+                                          onsubmit="return confirm('Удалить тест «@test.Title»? Все вопросы и ответы также будут удалены.');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Удалить">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+}

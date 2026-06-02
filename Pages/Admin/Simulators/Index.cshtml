@@ -1,0 +1,63 @@
+@page
+@model OnlineLearningSystem.Pages.Admin.Simulators.IndexModel
+@{
+    ViewData["Title"] = "Управление тренажерами";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="display-6">Управление тренажерами</h1>
+        @if (User.IsInRole("admin") || User.IsInRole("manager") || User.IsInRole("teacher"))
+        {
+            <a asp-page="Create" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Создать тренажер
+            </a>
+        }
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-striped table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>ID</th>
+                    <th>Название</th>
+                    <th>Описание</th>
+                    <th>Курс</th>
+                    <th>Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var simulator in Model.Simulators)
+                {
+                    <tr>
+                        <td>@simulator.Id</td>
+                        <td>@simulator.Title</td>
+                        <td>@(simulator.Description?.Length > 50 ? simulator.Description.Substring(0, 50) + "..." : simulator.Description)</td>
+                        <td>@simulator.CourseTitle</td>
+                        <td>
+                            <a asp-page="Edit" asp-route-id="@simulator.Id" class="btn btn-sm btn-outline-primary" title="Редактировать">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <a asp-page="Configure" asp-route-id="@simulator.Id" class="btn btn-sm btn-outline-info" title="Настроить сценарий">
+                                <i class="bi bi-gear"></i>
+                            </a>
+                            @if (User.IsInRole("admin") || User.IsInRole("manager"))
+                            {
+                                <form method="post" asp-page-handler="Delete" asp-route-id="@simulator.Id" style="display:inline;" 
+                                      onsubmit="return confirm('Удалить тренажер?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Удалить">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+}

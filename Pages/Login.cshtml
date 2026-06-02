@@ -1,0 +1,50 @@
+@page
+@model OnlineLearningSystem.Pages.LoginModel
+@{
+    ViewData["Title"] = "Вход в систему";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-4">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white text-center">
+                    <h4 class="mb-0">@ViewData["Title"]</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                        <div class="form-group">
+                            <label asp-for="LoginVM.Email" class="control-label">Логин</label>
+                            <input asp-for="LoginVM.Email" class="form-control" placeholder="Введите логин" />
+                            <span asp-validation-for="LoginVM.Email" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label asp-for="LoginVM.Password" class="control-label">Пароль</label>
+                            <input asp-for="LoginVM.Password" class="form-control" placeholder="Введите пароль" />
+                            <span asp-validation-for="LoginVM.Password" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group form-check">
+                            <input asp-for="LoginVM.RememberMe" class="form-check-input" />
+                            <label asp-for="LoginVM.RememberMe" class="form-check-label">Запомнить меня</label>
+                        </div>
+
+                        <div class="form-group">
+                            <button type="submit" class="btn btn-primary btn-block" style="background-color: #2196F3; border-color: #2196F3;">Войти</button>
+                        </div>
+                    </form>
+                </div>
+                <div class="card-footer text-center text-muted">
+                    Только для сотрудников ИКМО
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

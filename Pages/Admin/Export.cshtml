@@ -1,0 +1,62 @@
+@page
+@model OnlineLearningSystem.Pages.Admin.ExportModel
+@{
+    ViewData["Title"] = "Экспорт данных";
+}
+
+<div class="container mt-4">
+    <h1 class="display-6 mb-4">Экспорт данных</h1>
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+    }
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Параметры экспорта</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="Input.DataType" class="form-label"></label>
+                            <select asp-for="Input.DataType" class="form-select">
+                                <option value="Users">Пользователи</option>
+                                <option value="Courses">Курсы</option>
+                                <option value="TestResults">Результаты тестов</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Input.Format" class="form-label">Формат</label>
+                            <select asp-for="Input.Format" class="form-select">
+                                <option value="CSV">CSV</option>
+                            </select>
+                            <div class="form-text">Экспорт доступен только в формате CSV</div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Input.DateFrom" class="form-label">Дата с</label>
+                                <input asp-for="Input.DateFrom" class="form-control" type="date" />
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Input.DateTo" class="form-label">Дата по</label>
+                                <input asp-for="Input.DateTo" class="form-control" type="date" />
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-download"></i> Скачать CSV
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

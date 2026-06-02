@@ -1,0 +1,75 @@
+@page
+@model OnlineLearningSystem.Pages.Admin.Courses.Lessons.CreateModel
+@{
+    ViewData["Title"] = $"Добавление урока в курс: {Model.CourseTitle}";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="display-6">Добавление урока</h1>
+            <h5 class="text-muted">@Model.CourseTitle</h5>
+        </div>
+        <a asp-page="Index" asp-route-courseId="@Model.CourseId" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Назад к урокам
+        </a>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <form method="post" enctype="multipart/form-data">
+                <input type="hidden" name="courseId" value="@Model.CourseId" />
+
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Input.Title" class="form-label"></label>
+                    <input asp-for="Input.Title" class="form-control" />
+                    <span asp-validation-for="Input.Title" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Input.Content" class="form-label">Текст урока</label>
+                    <textarea asp-for="Input.Content" class="form-control" rows="8"></textarea>
+                    <span asp-validation-for="Input.Content" class="text-danger"></span>
+                    <div class="form-text">Можно использовать HTML-теги для форматирования текста</div>
+                </div>
+
+                <div class="card mb-3">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0">Видео для урока</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label asp-for="Input.VideoFile" class="form-label">Загрузить видео с компьютера</label>
+                            <input asp-for="Input.VideoFile" class="form-control" type="file" accept="video/mp4,video/webm,video/ogg,video/quicktime,video/x-msvideo" />
+                            <span asp-validation-for="Input.VideoFile" class="text-danger"></span>
+                            <div class="form-text">
+                                Поддерживаемые форматы: MP4, WebM, OGG, MOV, AVI, MKV. Максимальный размер: 500 МБ
+                            </div>
+                        </div>
+
+                        <div class="text-center mb-3">
+                            <strong>- ИЛИ -</strong>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Input.VideoUrl" class="form-label">Ссылка на видео (YouTube)</label>
+                            <input asp-for="Input.VideoUrl" class="form-control" placeholder="https://www.youtube.com/watch?v=..." />
+                            <span asp-validation-for="Input.VideoUrl" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <button type="submit" class="btn btn-primary">Создать</button>
+                    <a asp-page="Index" asp-route-courseId="@Model.CourseId" class="btn btn-secondary">Отмена</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

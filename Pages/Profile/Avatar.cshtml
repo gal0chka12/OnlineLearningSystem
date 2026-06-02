@@ -1,0 +1,74 @@
+@page
+@model OnlineLearningSystem.Pages.Profile.AvatarModel
+@{
+    ViewData["Title"] = "Загрузка аватара";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h2 class="h4 mb-0">Загрузка аватара</h2>
+                </div>
+                <div class="card-body text-center">
+                    @if (TempData["SuccessMessage"] != null)
+                    {
+                        <div class="alert alert-success">
+                            @TempData["SuccessMessage"]
+                        </div>
+                    }
+
+                    <!-- Текущий аватар -->
+                    @if (!string.IsNullOrEmpty(Model.CurrentUser?.AvatarPath))
+                    {
+                        <div class="mb-4">
+                            <img src="@Model.CurrentUser.AvatarPath" alt="Аватар" class="rounded-circle" style="width: 150px; height: 150px; object-fit: cover; border: 3px solid #2196F3;">
+                            <p class="mt-2 text-muted">Текущий аватар</p>
+                            
+                            <form method="post" asp-page-handler="Delete" class="mt-2">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Удалить аватар?')">
+                                    <i class="bi bi-trash"></i> Удалить
+                                </button>
+                            </form>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="mb-4">
+                            <div class="bg-light d-flex align-items-center justify-content-center rounded-circle mx-auto" style="width: 150px; height: 150px; border: 3px dashed #ccc;">
+                                <i class="bi bi-person" style="font-size: 4rem; color: #999;"></i>
+                            </div>
+                            <p class="mt-2 text-muted">Аватар не загружен</p>
+                        </div>
+                    }
+
+                    <hr />
+
+                    <!-- Форма загрузки -->
+                    <form method="post" enctype="multipart/form-data">
+                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                        <div class="mb-3">
+                            <label for="AvatarFile" class="form-label">Выберите изображение</label>
+                            <input type="file" class="form-control" name="AvatarFile" accept="image/jpeg,image/png,image/gif" />
+                            <div class="form-text">
+                                Поддерживаемые форматы: JPG, PNG, GIF. Максимальный размер: 2 МБ
+                            </div>
+                            <span asp-validation-for="AvatarFile" class="text-danger"></span>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary">Загрузить</button>
+                            <a asp-page="Index" class="btn btn-outline-secondary">Отмена</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

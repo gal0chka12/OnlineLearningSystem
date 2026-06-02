@@ -1,0 +1,636 @@
+:root {
+  --primary: #2196F3;
+  --secondary: #4CAF50;
+  --white: #FFFFFF;
+  --dark: #333333;
+}
+
+/* Сброс стилей */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Roboto', sans-serif;
+  color: var(--dark);
+  background-color: #f8f9fa;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 600;
+}
+
+/* Основной контент */
+main {
+  flex: 1 0 auto;
+  width: 100%;
+  padding: 20px 0;
+}
+
+.container {
+  width: 100%;
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 0 15px;
+}
+
+/* Футер */
+.footer {
+  flex-shrink: 0;
+  width: 100%;
+  background-color: #f8f9fa;
+  border-top: 1px solid #dee2e6;
+  padding: 20px 0;
+  margin-top: auto;
+}
+
+.footer .container {
+  text-align: center;
+  color: #6c757d;
+}
+
+/* Навбар */
+.navbar-brand {
+  padding: 0;
+  margin-right: 2rem;
+}
+
+.navbar-brand img:hover {
+  transform: scale(1.05);
+}
+
+/* Выпадающее меню */
+.dropdown-toggle {
+  white-space: nowrap;
+}
+
+.dropdown-menu {
+  min-width: 200px;
+  padding: 0.5rem 0;
+}
+
+.dropdown-item {
+  padding: 0.5rem 1rem;
+}
+
+.dropdown-item i {
+  width: 1.2rem;
+  text-align: center;
+}
+
+/* Адаптация для мобильных */
+@media (max-width: 768px) {
+  .navbar-brand img {
+      height: 50px;
+  }
+  
+  .dropdown-toggle span {
+      max-width: 150px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+  }
+  
+  main {
+      padding: 15px 0;
+  }
+}
+
+/* Цветовые классы */
+.btn-primary {
+  background-color: var(--primary);
+  border-color: var(--primary);
+}
+
+.btn-primary:hover {
+  background-color: #1976D2;
+  border-color: #1976D2;
+}
+
+.bg-primary {
+  background-color: var(--primary) !important;
+}
+
+.bg-secondary {
+  background-color: var(--secondary) !important;
+}
+
+.text-primary {
+  color: var(--primary) !important;
+}
+
+.text-secondary {
+  color: var(--secondary) !important;
+}
+/* Фикс для футера - принудительный отступ */
+body {
+  margin-bottom: 80px !important;
+  position: relative;
+  min-height: 100vh;
+}
+
+.footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 60px;
+  background-color: #f8f9fa;
+  border-top: 1px solid #dee2e6;
+  line-height: 60px;
+  z-index: 1000;
+}
+
+/* Для страниц с формой входа добавим еще отступ */
+.login-page body {
+  margin-bottom: 100px !important;
+}
+/* ===== АДАПТИВНОСТЬ ===== */
+
+/* Планшеты (от 768px до 1024px) */
+@media (max-width: 1024px) {
+  .container {
+      max-width: 100%;
+      padding-left: 20px;
+      padding-right: 20px;
+  }
+
+  h1.display-6 {
+      font-size: 1.8rem;
+  }
+
+  .card-body {
+      padding: 1.25rem;
+  }
+
+  /* Уменьшаем отступы в таблицах */
+  .table td, .table th {
+      padding: 0.5rem;
+  }
+
+  /* Адаптация для пагинации */
+  .pagination {
+      flex-wrap: wrap;
+      justify-content: center;
+  }
+
+  .page-link {
+      padding: 0.3rem 0.6rem;
+      font-size: 0.9rem;
+  }
+}
+
+/* Мобильные устройства (до 768px) */
+@media (max-width: 768px) {
+  /* Общие настройки */
+  body {
+      font-size: 14px;
+  }
+
+  h1.display-6 {
+      font-size: 1.5rem;
+      margin-bottom: 1rem !important;
+  }
+
+  h2.h4 {
+      font-size: 1.2rem;
+  }
+
+  /* Контейнер */
+  .container {
+      padding-left: 12px;
+      padding-right: 12px;
+  }
+
+  /* Карточки */
+  .card {
+      margin-bottom: 1rem;
+  }
+
+  .card-header {
+      padding: 0.75rem 1rem;
+  }
+
+  .card-body {
+      padding: 1rem;
+  }
+
+  /* Стили для логотипа */
+.navbar-brand img {
+  height: 80px !important;
+  width: auto;
+  transition: all 0.3s ease;
+}
+
+  .navbar-nav {
+      margin-top: 1rem;
+  }
+
+  .nav-item {
+      width: 100%;
+      text-align: center;
+      margin: 0.25rem 0;
+  }
+
+  .dropdown-menu {
+      text-align: center;
+      background-color: #f8f9fa;
+      border: none;
+  }
+
+  /* Таблицы - делаем горизонтальный скролл */
+  .table-responsive {
+      border: 1px solid #dee2e6;
+      border-radius: 0.25rem;
+      margin-bottom: 1rem;
+  }
+
+  .table {
+      margin-bottom: 0;
+  }
+
+  .table td, .table th {
+      white-space: nowrap;
+      padding: 0.5rem;
+      font-size: 0.85rem;
+  }
+
+  /* Формы */
+  .form-control, .form-select {
+      font-size: 14px;
+      padding: 0.4rem 0.75rem;
+  }
+
+  .btn {
+      padding: 0.4rem 0.75rem;
+      font-size: 14px;
+  }
+
+  /* Сетка карточек */
+  .row-cols-md-2 > * {
+      width: 100%;
+  }
+
+  .row-cols-lg-3 > * {
+      width: 100%;
+  }
+
+  /* Аккордеон */
+  .accordion-button {
+      padding: 1rem;
+      font-size: 0.9rem;
+  }
+
+  .accordion-body {
+      padding: 1rem;
+  }
+
+  /* Модальные окна */
+  .modal-dialog {
+      margin: 0.5rem;
+  }
+
+  /* Футер */
+  .footer {
+      padding: 15px 0 !important;
+      font-size: 0.85rem;
+      line-height: 1.5 !important;
+      height: auto !important;
+  }
+
+  main {
+      padding-bottom: 100px !important;
+  }
+
+  /* Уведомления в меню */
+  .position-absolute {
+      font-size: 0.6rem !important;
+  }
+
+  /* Прогресс-бары */
+  .progress {
+      height: 0.75rem !important;
+  }
+
+  /* Бейджи */
+  .badge {
+      font-size: 0.7rem;
+      padding: 0.35rem 0.5rem;
+  }
+
+  /* Пагинация */
+  .pagination {
+      gap: 0.25rem;
+  }
+
+  .page-link {
+      padding: 0.25rem 0.5rem;
+      font-size: 0.85rem;
+  }
+
+  /* Статистика в профиле */
+  .display-4 {
+      font-size: 2rem;
+  }
+
+  /* Сертификат */
+  .display-5 {
+      font-size: 1.5rem;
+  }
+
+  .display-6 {
+      font-size: 1.2rem;
+  }
+
+  .fs-5 {
+      font-size: 0.9rem !important;
+  }
+}
+
+/* Очень маленькие устройства (до 480px) */
+@media (max-width: 480px) {
+  .container {
+      padding-left: 10px;
+      padding-right: 10px;
+  }
+
+  h1.display-6 {
+      font-size: 1.3rem;
+  }
+
+  .btn {
+      width: 100%;
+      margin: 0.25rem 0;
+  }
+
+  .btn-group {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+  }
+
+  .btn-group .btn {
+      border-radius: 0.25rem !important;
+      margin: 0.25rem 0;
+  }
+
+  .d-flex.justify-content-between {
+      flex-direction: column;
+      gap: 0.5rem;
+  }
+
+  .d-flex.align-items-center {
+      flex-wrap: wrap;
+  }
+
+  /* Скрываем некоторые колонки в таблицах на мобильных */
+  .table td:nth-child(3), .table th:nth-child(3) { /* Email */
+      display: none;
+  }
+
+  .table td:nth-child(5), .table th:nth-child(5) { /* Дата */
+      display: none;
+  }
+
+  /* Уменьшаем размер звезд */
+  .bi-star-fill, .bi-star {
+      font-size: 0.9rem;
+  }
+
+  /* Компактные карточки курсов */
+  .card-title {
+      font-size: 1rem;
+  }
+
+  .badge {
+      font-size: 0.65rem;
+      padding: 0.25rem 0.4rem;
+  }
+
+  .small {
+      font-size: 0.7rem;
+  }
+
+  .navbar-brand img {
+    height: 150px !important;
+    width: auto;
+  }
+
+/* Сертификат в две колонки */
+.certificate-container {
+  max-width: 900px;
+  margin: 0 auto;
+  background: white;
+  border: 2px solid #1a5276;
+  padding: 30px;
+  font-family: 'Times New Roman', serif;
+}
+
+.certificate {
+  display: flex;
+  min-height: 350px;
+}
+
+/* Левая колонка */
+.certificate-left {
+  width: 35%;
+  border-right: 2px solid #d4a017;
+  padding-right: 20px;
+  text-align: center;
+}
+
+.logo-img {
+  height: 80px;
+  margin-bottom: 20px;
+}
+
+.certificate-org {
+  font-size: 14px;
+  font-weight: bold;
+  color: #1a5276;
+  line-height: 1.4;
+  margin-bottom: 20px;
+}
+
+.certificate-number {
+  font-size: 12px;
+  color: #666;
+  margin-top: 20px;
+}
+
+/* Правая колонка */
+.certificate-right {
+  width: 65%;
+  padding-left: 25px;
+  text-align: center;
+}
+
+.certificate-title {
+  font-size: 32px;
+  font-weight: bold;
+  color: #d4a017;
+  letter-spacing: 4px;
+  margin-bottom: 5px;
+}
+
+.certificate-subtitle {
+  font-size: 14px;
+  color: #555;
+  border-bottom: 1px solid #ddd;
+  padding-bottom: 15px;
+  margin-bottom: 20px;
+}
+
+.certificate-recipient {
+  font-size: 22px;
+  font-weight: bold;
+  color: #1a5276;
+  margin: 20px 0;
+  text-transform: uppercase;
+}
+
+.certificate-course {
+  font-size: 18px;
+  font-weight: bold;
+  color: #d4a017;
+  margin: 15px 0;
+}
+
+.certificate-details {
+  margin-top: 25px;
+  text-align: left;
+  padding: 10px 20px;
+  background: #f9f9f9;
+  border-radius: 8px;
+}
+
+.detail-line {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px dashed #ddd;
+}
+
+.detail-line:last-child {
+  border-bottom: none;
+}
+
+.detail-label {
+  font-weight: bold;
+  color: #555;
+}
+
+.detail-value {
+  color: #1a5276;
+}
+
+/* Подписи внизу */
+.certificate-signatures {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 30px;
+  padding-top: 20px;
+  border-top: 1px solid #ddd;
+}
+
+.signature-item {
+  text-align: center;
+  width: 30%;
+}
+
+.signature-line {
+  width: 150px;
+  height: 1px;
+  background: #333;
+  margin: 0 auto 8px;
+}
+
+.signature-name {
+  font-size: 13px;
+  font-weight: bold;
+  color: #333;
+}
+
+.signature-post {
+  font-size: 11px;
+  color: #666;
+}
+
+.stamp-box {
+  display: inline-block;
+  text-align: center;
+  border: 2px solid #d4a017;
+  border-radius: 50%;
+  width: 70px;
+  height: 70px;
+  padding: 15px 0;
+}
+
+.stamp-box i {
+  font-size: 28px;
+  color: #d4a017;
+  display: block;
+}
+
+.stamp-box span {
+  font-size: 10px;
+  color: #d4a017;
+}
+
+/* Для печати */
+@media print {
+  header, footer, .btn, .navbar, .dropdown, .btn-close, .alert {
+      display: none !important;
+  }
+  
+  .certificate-container {
+      border: 1px solid #000;
+      margin: 0;
+      padding: 20px;
+  }
+}
+.no-print {
+  display: block;
+}
+
+@media print {
+  .no-print {
+      display: none !important;
+  }
+}
+.no-print {
+  margin-top: 20px;
+  margin-bottom: 20px;
+}
+.video-container {
+  position: relative;
+  background: #000;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.video-container iframe,
+.video-container video {
+  width: 100%;
+  min-height: 400px;
+  border: none;
+}
+
+@media (max-width: 768px) {
+  .video-container iframe,
+  .video-container video {
+      min-height: 250px;
+  }
+}
+}

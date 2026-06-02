@@ -1,0 +1,199 @@
+@page "/Tests/{id}"
+@using System.Text.Json
+@model OnlineLearningSystem.Pages.Public.Tests.IndexModel
+@{
+    ViewData["Title"] = Model.Result != null ? "Результаты теста" : Model.Test.Title;
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8">
+            <!-- Навигация -->
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="/">Главная</a></li>
+                    <li class="breadcrumb-item"><a href="/Courses/@Model.Test.CourseId">@Model.Test.CourseTitle</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">@Model.Test.Title</li>
+                </ol>
+            </nav>
+
+            @if (Model.Result != null)
+            {
+                <!-- Результаты теста -->
+                <div class="card mb-4 @(Model.Result.Passed ? "border-success" : "border-danger")">
+                    <div class="card-header @(Model.Result.Passed ? "bg-success" : "bg-danger") text-white">
+                        <h2 class="h4 mb-0">Результаты теста</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="text-center mb-4">
+                            <h3 class="display-4">@Model.Result.Score%</h3>
+                            <p class="lead">
+                                Правильных ответов: @Model.Result.CorrectAnswers из @Model.Result.TotalQuestions
+                            </p>
+                            @if (Model.Result.Passed)
+                            {
+                                <span class="badge bg-success p-3">ТЕСТ ПРОЙДЕН</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger p-3">ТЕСТ НЕ ПРОЙДЕН</span>
+                            }
+                        </div>
+
+                        <h3 class="h5 mb-3">Детали по вопросам:</h3>
+                        @foreach (var question in Model.Result.QuestionResults)
+                        {
+                            <div class="card mb-3 @(question.IsCorrect ? "border-success" : "border-danger")">
+                                <div class="card-body">
+                                    <h6 class="card-title">@question.QuestionText</h6>
+                                    <p class="mb-1">
+                                        <strong>Ваш ответ:</strong> 
+                                        <span class="@(question.IsCorrect ? "text-success" : "text-danger")">
+                                            @question.UserAnswer
+                                        </span>
+                                    </p>
+                                    @if (!question.IsCorrect && Model.Result.Passed)
+                                    {
+                                        <p class="mb-0">
+                                            <strong>Правильный ответ:</strong> 
+                                            <span class="text-success">@question.CorrectAnswer</span>
+                                        </p>
+                                    }
+                                    else if (!question.IsCorrect && !Model.Result.Passed)
+                                    {
+                                        <p class="mb-0 text-muted">
+                                            <i class="bi bi-arrow-repeat"></i> Попробуйте пройти тест еще раз
+                                        </p>
+                                    }
+                                </div>
+                            </div>
+                        }
+                        <!-- КНОПКИ ВНУТРИ БЛОКА РЕЗУЛЬТАТОВ -->
+                        @if (!Model.Result.Passed)
+                        {
+                            <div class="text-center mt-4">
+                                <a href="/Tests/@Model.Result.TestId" class="btn btn-warning btn-lg">
+                                    <i class="bi bi-arrow-repeat"></i> Пройти тест еще раз
+                                </a>
+                                <a href="/Courses/@Model.Test.CourseId" class="btn btn-secondary btn-lg">
+                                    Вернуться к курсу
+                                </a>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="text-center mt-4">
+                                <a href="/Courses/@Model.Test.CourseId" class="btn btn-primary btn-lg">
+                                    Вернуться к курсу
+                                </a>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+            
+            else
+            {
+                <!-- Форма теста -->
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h1 class="h3 mb-0">@Model.Test.Title</h1>
+                    </div>
+                    <div class="card-body">
+                        <form method="post">
+                            @for (int i = 0; i < Model.Test.Questions.Count; i++)
+                            {
+                                var question = Model.Test.Questions[i];
+                                <div class="card mb-4">
+                                    <div class="card-header bg-light">
+                                        <strong>Вопрос @(i + 1):</strong> @question.QuestionText
+                                    </div>
+                                    <div class="card-body">
+                                        @{
+                                            // Определяем тип вопроса по количеству правильных ответов
+                                            var correctCount = question.Answers.Count(a => a.IsCorrect);
+                                            var allAnswers = question.Answers.ToList();
+                                        }
+
+                                        @if (correctCount > 1)
+                                        {
+                                            <!-- Множественный выбор -->
+                                            <div class="mb-3">
+                                                <small class="text-muted d-block mb-2">Можно выбрать несколько вариантов</small>
+                                                @foreach (var answer in question.Answers)
+                                                {
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="checkbox"   
+                                                            name="Answers[@question.Id]" value="@answer.Id" 
+                                                            id="q@(question.Id)a@(answer.Id)" />
+                                                        <label class="form-check-label" for="q@(question.Id)a@(answer.Id)">
+                                                            @answer.AnswerText
+                                                        </label>
+                                                    </div>
+                                                }
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <!-- Одиночный выбор -->
+                                            <div class="mb-3">
+                                                <small class="text-muted d-block mb-2">Выберите один вариант</small>
+                                                @foreach (var answer in question.Answers)
+                                                {
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="radio" 
+                                                            name="SingleAnswers[@question.Id]" value="@answer.Id" 
+                                                            id="q@(question.Id)a@(answer.Id)" />
+                                                        <label class="form-check-label" for="q@(question.Id)a@(answer.Id)">
+                                                            @answer.AnswerText
+                                                        </label>
+                                                    </div>
+                                                }
+                                            </div>
+                                        }
+                                    </div> 
+                                </div> 
+                            } 
+
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-success btn-lg" onclick="return confirm('Завершить тест? Вы не сможете изменить ответы после отправки.')">
+                        Завершить тест
+                    </button>
+                    <a href="/Courses/@Model.Test.CourseId" class="btn btn-secondary">
+                        Отмена
+                    </a>
+                </div>
+            </form>
+        </div> <!-- Закрытие card-body основной формы -->
+    </div> <!-- Закрытие card основной формы -->
+}
+
+        <!-- Боковая панель -->
+        <div class="col-md-4">
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <h3 class="h5 mb-0">Информация</h3>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled">
+                        <li class="mb-2">
+                            <i class="bi bi-question-circle"></i>
+                            <strong>Вопросов:</strong> @Model.Test.TotalQuestions
+                        </li>
+                        @if (Model.Result == null)
+                        {
+                            <li class="mb-2">
+                                <i class="bi bi-info-circle"></i>
+                                <strong>Внимание:</strong> После отправки ответы нельзя изменить
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+}

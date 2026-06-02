@@ -1,0 +1,84 @@
+@page
+@model OnlineLearningSystem.Pages.Admin.IndexModel
+@{
+    ViewData["Title"] = "Панель администратора";
+}
+
+<div class="container mt-4">
+    <h1 class="display-6 mb-4">Панель администратора</h1>
+
+    <div class="row">
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-primary">
+                <div class="card-body">
+                    <h5 class="card-title">Пользователи</h5>
+                    <p class="card-text display-6">@Model.UsersCount</p>
+                    <a href="/Admin/Users" class="btn btn-light">Управление</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-success">
+                <div class="card-body">
+                    <h5 class="card-title">Курсы</h5>
+                    <p class="card-text display-6">@Model.CoursesCount</p>
+                    <a href="/Admin/Courses" class="btn btn-light">Управление</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-info">
+                <div class="card-body">
+                    <h5 class="card-title">Уроки</h5>
+                    <p class="card-text display-6">@Model.LessonsCount</p>
+                    <a href="/Admin/Courses" class="btn btn-light">Управление</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-warning">
+                <div class="card-body">
+                    <h5 class="card-title">Тесты</h5>
+                    <p class="card-text display-6">@Model.TestsCount</p>
+                    <a href="/Admin/Courses" class="btn btn-light">Управление</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-dark">
+                <div class="card-body">
+                    <h5 class="card-title">Тренажеры</h5>
+                    <p class="card-text display-6">@Model.SimulatorsCount</p>
+                    <a href="/Admin/Simulators" class="btn btn-light">Управление</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Логи действий -->
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-dark">
+                <div class="card-body">
+                    <h5 class="card-title">Логи действий</h5>
+                    <p class="card-text display-6">@Model.LogsCount</p>
+                    <a href="/Admin/Logs" class="btn btn-light">Просмотр</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Экспорт данных -->
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-secondary">
+                <div class="card-body">
+                    <h5 class="card-title">Экспорт данных</h5>
+                    <p class="card-text display-6"> </p>
+                    <a href="/Admin/Export" class="btn btn-light">Выгрузить</a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>

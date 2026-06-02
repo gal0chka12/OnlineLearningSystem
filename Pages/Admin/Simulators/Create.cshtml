@@ -1,0 +1,46 @@
+@page
+@model OnlineLearningSystem.Pages.Admin.Simulators.CreateModel
+@{
+    ViewData["Title"] = "Создание тренажера";
+}
+
+<div class="container mt-4">
+    <h1 class="display-6 mb-4">Создание тренажера</h1>
+
+    <div class="row">
+        <div class="col-md-6">
+            <form method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Input.Title" class="form-label"></label>
+                    <input asp-for="Input.Title" class="form-control" />
+                    <span asp-validation-for="Input.Title" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Input.Description" class="form-label"></label>
+                    <textarea asp-for="Input.Description" class="form-control" rows="3"></textarea>
+                    <span asp-validation-for="Input.Description" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Input.CourseId" class="form-label">Курс</label>
+                    <select asp-for="Input.CourseId" class="form-select" asp-items="Model.Courses">
+                        <option value="">-- Выберите курс --</option>
+                    </select>
+                    <span asp-validation-for="Input.CourseId" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <button type="submit" class="btn btn-primary">Создать</button>
+                    <a asp-page="Index" class="btn btn-secondary">Отмена</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

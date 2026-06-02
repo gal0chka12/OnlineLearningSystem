@@ -1,0 +1,184 @@
+@page
+@model OnlineLearningSystem.Pages.Admin.Simulators.ConfigureModel
+@{
+    ViewData["Title"] = $"Настройка тренажера: {Model.Config.SimulatorTitle}";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="display-6">Настройка тренажера</h1>
+            <h5 class="text-muted">@Model.Config.SimulatorTitle</h5>
+        </div>
+        <a asp-page="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Назад к списку
+        </a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <form method="post" id="configForm">
+        <input type="hidden" asp-for="Config.SimulatorId" />
+
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <div id="steps-container">
+            @if (Model.Config.Steps != null && Model.Config.Steps.Any())
+            {
+                for (int i = 0; i < Model.Config.Steps.Count; i++)
+                {
+                    <div class="card mb-4 step-card" data-step-index="@i">
+                        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0">Шаг @(i + 1)</h5>
+                            <button type="button" class="btn btn-sm btn-light" onclick="removeStep(@i)">
+                                <i class="bi bi-trash"></i> Удалить
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <input type="hidden" asp-for="Config.Steps[i].Id" />
+                            
+                            <div class="mb-3">
+                                <label asp-for="Config.Steps[i].Instruction" class="form-label"></label>
+                                <textarea asp-for="Config.Steps[i].Instruction" class="form-control" rows="2" 
+                                    placeholder="Введите инструкцию для пользователя"></textarea>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="Config.Steps[i].Question" class="form-label"></label>
+                                <textarea asp-for="Config.Steps[i].Question" class="form-control" rows="2" 
+                                    placeholder="Введите вопрос"></textarea>
+                                <span asp-validation-for="Config.Steps[i].Question" class="text-danger"></span>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="Config.Steps[i].OptionsText" class="form-label">Варианты ответов</label>
+                                <textarea asp-for="Config.Steps[i].OptionsText" class="form-control" rows="4" 
+                                    placeholder="Вариант 1
+Вариант 2
+Вариант 3
+Вариант 4"></textarea>
+                                <span asp-validation-for="Config.Steps[i].OptionsText" class="text-danger"></span>
+                                <div class="form-text">Введите каждый вариант ответа с новой строки</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="Config.Steps[i].CorrectAnswer" class="form-label">Правильный ответ</label>
+                                <input asp-for="Config.Steps[i].CorrectAnswer" class="form-control" 
+                                    placeholder="Введите правильный ответ (должен совпадать с одним из вариантов)" />
+                                <span asp-validation-for="Config.Steps[i].CorrectAnswer" class="text-danger"></span>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="Config.Steps[i].Explanation" class="form-label">Объяснение (по желанию)</label>
+                                <textarea asp-for="Config.Steps[i].Explanation" class="form-control" rows="2" 
+                                    placeholder="Почему это правильный ответ?"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+
+        <div class="row mb-4">
+            <div class="col">
+                <button type="button" id="addStepBtn" class="btn btn-success">
+                    <i class="bi bi-plus-circle"></i> Добавить шаг
+                </button>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-save"></i> Сохранить сценарий
+                </button>
+                <a asp-page="Index" class="btn btn-secondary">Отмена</a>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        let stepIndex = @(Model.Config.Steps?.Count ?? 0);
+
+        document.getElementById('addStepBtn').addEventListener('click', function() {
+            const container = document.getElementById('steps-container');
+            const stepHtml = `
+                <div class="card mb-4 step-card" data-step-index="${stepIndex}">
+                    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Шаг ${stepIndex + 1}</h5>
+                        <button type="button" class="btn btn-sm btn-light" onclick="removeStep(${stepIndex})">
+                            <i class="bi bi-trash"></i> Удалить
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <input type="hidden" name="Config.Steps[${stepIndex}].Id" value="0" />
+                        
+                        <div class="mb-3">
+                            <label class="form-label" for="Config_Steps_${stepIndex}__Instruction">Инструкция</label>
+                            <textarea class="form-control" name="Config.Steps[${stepIndex}].Instruction" rows="2" 
+                                placeholder="Введите инструкцию для пользователя"></textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label" for="Config_Steps_${stepIndex}__Question">Вопрос</label>
+                            <textarea class="form-control" name="Config.Steps[${stepIndex}].Question" rows="2" 
+                                placeholder="Введите вопрос"></textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label" for="Config_Steps_${stepIndex}__OptionsText">Варианты ответов</label>
+                            <textarea class="form-control" name="Config.Steps[${stepIndex}].OptionsText" rows="4" 
+                                placeholder="Вариант 1
+Вариант 2
+Вариант 3
+Вариант 4"></textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label" for="Config_Steps_${stepIndex}__CorrectAnswer">Правильный ответ</label>
+                            <input class="form-control" name="Config.Steps[${stepIndex}].CorrectAnswer" 
+                                placeholder="Введите правильный ответ" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label" for="Config_Steps_${stepIndex}__Explanation">Объяснение</label>
+                            <textarea class="form-control" name="Config.Steps[${stepIndex}].Explanation" rows="2" 
+                                placeholder="Почему это правильный ответ?"></textarea>
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.insertAdjacentHTML('beforeend', stepHtml);
+            stepIndex++;
+            updateStepNumbers();
+        });
+
+        window.removeStep = function(index) {
+            const stepCard = document.querySelector(`.step-card[data-step-index="${index}"]`);
+            if (stepCard) {
+                stepCard.remove();
+                updateStepNumbers();
+            }
+        };
+
+        function updateStepNumbers() {
+            const steps = document.querySelectorAll('.step-card');
+            steps.forEach((card, idx) => {
+                card.setAttribute('data-step-index', idx);
+                const header = card.querySelector('.card-header h5');
+                if (header) {
+                    header.textContent = `Шаг ${idx + 1}`;
+                }
+            });
+        }
+    </script>
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

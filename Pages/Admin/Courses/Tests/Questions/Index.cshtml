@@ -1,0 +1,111 @@
+@page
+@model OnlineLearningSystem.Pages.Admin.Courses.Tests.Questions.IndexModel
+@{
+    ViewData["Title"] = $"Вопросы теста: {Model.TestTitle}";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="display-6">Вопросы теста</h1>
+            <h5 class="text-muted">@Model.TestTitle</h5>
+        </div>
+        <div>
+            <a asp-page="/Admin/Courses/Tests/Index" asp-route-courseId="@Model.CourseId" class="btn btn-outline-secondary me-2">
+                <i class="bi bi-arrow-left"></i> К тестам
+            </a>
+            <a asp-page="Create" asp-route-testId="@Model.TestId" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Добавить вопрос
+            </a>
+        </div>
+    </div>
+
+    @if (!Model.Questions.Any())
+    {
+        <div class="alert alert-info">
+            В этом тесте пока нет вопросов. Нажмите "Добавить вопрос", чтобы создать первый вопрос.
+        </div>
+    }
+    else
+    {
+        <div class="accordion" id="questionsAccordion">
+            @for (int i = 0; i < Model.Questions.Count; i++)
+            {
+                var question = Model.Questions[i];
+                <div class="accordion-item mb-3">
+                    <h2 class="accordion-header" id="heading@(question.Id)">
+                        <button class="accordion-button @(i > 0 ? "collapsed" : "")" type="button" data-bs-toggle="collapse" data-bs-target="#collapse@(question.Id)" aria-expanded="@(i == 0 ? "true" : "false")" aria-controls="collapse@(question.Id)">
+                            <strong>Вопрос @(i + 1):</strong> @(question.QuestionText?.Length > 100 ? question.QuestionText.Substring(0, 100) + "..." : question.QuestionText)
+                        </button>
+                    </h2>
+                    <div id="collapse@(question.Id)" class="accordion-collapse collapse @(i == 0 ? "show" : "")" aria-labelledby="heading@(question.Id)" data-bs-parent="#questionsAccordion">
+                        <div class="accordion-body">
+                            <h6>Варианты ответов:</h6>
+                            @if (question.Answers.Any())
+                            {
+                                <ul class="list-group mb-3">
+                                    @foreach (var answer in question.Answers)
+                                    {
+                                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                                            <span>
+                                                @if (answer.IsCorrect)
+                                                {
+                                                    <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                                }
+                                                else
+                                                {
+                                                    <i class="bi bi-circle me-2"></i>
+                                                }
+                                                @answer.AnswerText
+                                            </span>
+                                            <div>
+                                                <a asp-page="Answers/Edit" asp-route-id="@answer.Id" asp-route-questionId="@question.Id" asp-route-testId="@Model.TestId" class="btn btn-sm btn-outline-primary">
+                                                    <i class="bi bi-pencil"></i>
+                                                </a>
+                                                @if (User.IsInRole("admin") || User.IsInRole("manager"))
+                                                {
+                                                    <form method="post" asp-page="Answers/Delete" asp-route-id="@answer.Id" asp-route-questionId="@question.Id" asp-route-testId="@Model.TestId" style="display:inline;" 
+                                                          onsubmit="return confirm('Удалить этот вариант ответа?');">
+                                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                            <i class="bi bi-trash"></i>
+                                                        </button>
+                                                    </form>
+                                                }
+                                            </div>
+                                        </li>
+                                    }
+                                </ul>
+                            }
+                            else
+                            {
+                                <p class="text-muted">Нет вариантов ответа</p>
+                            }
+                            
+                            <div class="mt-3">
+                                <a asp-page="Answers/Create" asp-route-questionId="@question.Id" asp-route-testId="@Model.TestId" class="btn btn-sm btn-success">
+                                    <i class="bi bi-plus-circle"></i> Добавить ответ
+                                </a>
+                                <a asp-page="Edit" asp-route-id="@question.Id" asp-route-testId="@Model.TestId" class="btn btn-sm btn-primary">
+                                    <i class="bi bi-pencil"></i> Редактировать вопрос
+                                </a>
+                                @if (User.IsInRole("admin") || User.IsInRole("manager"))
+                                {
+                                    <form method="post" asp-page-handler="Delete" asp-route-id="@question.Id" asp-route-testId="@Model.TestId" style="display:inline;" 
+                                          onsubmit="return confirm('Удалить этот вопрос? Все варианты ответов также будут удалены.');">
+                                        <button type="submit" class="btn btn-sm btn-danger">
+                                            <i class="bi bi-trash"></i> Удалить
+                                        </button>
+                                    </form>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+}

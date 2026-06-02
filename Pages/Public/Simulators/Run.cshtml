@@ -1,0 +1,348 @@
+@page "/Simulators/{id}"
+@model OnlineLearningSystem.Pages.Public.Simulators.RunModel
+@{
+    ViewData["Title"] = Model.Simulator?.Title;
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="/">Главная</a></li>
+                    <li class="breadcrumb-item"><a href="/Public/Simulators/Index">Тренажеры</a></li>
+                    <li class="breadcrumb-item active">@Model.Simulator?.Title</li>
+                </ol>
+            </nav>
+
+            @if (Model.IsCompleted)
+            {
+                <!-- Результаты -->
+                <div class="card mb-4 @(Model.Score >= 70 ? "border-success" : "border-danger") fade-in">
+                    <div class="card-header @(Model.Score >= 70 ? "bg-success" : "bg-danger") text-white">
+                        <h2 class="h4 mb-0">Результаты тренажера</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="text-center mb-4">
+                            <div class="score-circle @(Model.Score >= 70 ? "score-success" : "score-danger")">
+                                <span class="score-number">@Model.Score%</span>
+                            </div>
+                            <p class="lead mt-3">
+                                Правильных ответов: @Model.UserAnswers.Count(a => a.IsCorrect) из @Model.TotalSteps
+                            </p>
+                            @if (Model.Score >= 70)
+                            {
+                                <span class="badge bg-success p-3">ТРЕНАЖЕР ПРОЙДЕН! 🎉</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger p-3">ТРЕНАЖЕР НЕ ПРОЙДЕН</span>
+                            }
+                        </div>
+
+                        <h3 class="h5 mb-3">Детали по шагам:</h3>
+                        @for (int i = 0; i < Model.TotalSteps; i++)
+                        {
+                            var step = Model.Steps[i];
+                            var userAnswer = Model.UserAnswers.FirstOrDefault(a => a.StepNumber == i + 1);
+                            <div class="card mb-3 @(userAnswer?.IsCorrect == true ? "border-success" : "border-danger") step-result">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <h6 class="card-title">Шаг @(i + 1): @step.Question</h6>
+                                        @if (userAnswer?.IsCorrect == true)
+                                        {
+                                            <i class="bi bi-check-circle-fill text-success" style="font-size: 24px;"></i>
+                                        }
+                                        else
+                                        {
+                                            <i class="bi bi-x-circle-fill text-danger" style="font-size: 24px;"></i>
+                                        }
+                                    </div>
+                                    @if (!string.IsNullOrEmpty(step.Instruction))
+                                    {
+                                        <p class="text-muted small">💡 @step.Instruction</p>
+                                    }
+                                    <p class="mb-1">
+                                        <strong>Ваш ответ:</strong> 
+                                        <span class="@(userAnswer?.IsCorrect == true ? "text-success" : "text-danger")">
+                                            @userAnswer?.Answer
+                                        </span>
+                                    </p>
+                                    @if (userAnswer?.IsCorrect == false && Model.Score >= 70)
+                                    {
+                                        <p class="mb-1">
+                                            <strong>Правильный ответ:</strong> 
+                                            <span class="text-success">@step.CorrectAnswer</span>
+                                        </p>
+                                        @if (!string.IsNullOrEmpty(step.Explanation))
+                                        {
+                                            <p class="mb-0 text-muted">
+                                                <i class="bi bi-info-circle"></i> @step.Explanation
+                                            </p>
+                                        }
+                                    }
+                                    else if (userAnswer?.IsCorrect == false && Model.Score < 70)
+                                    {
+                                        <p class="mb-0 text-muted">
+                                            <i class="bi bi-arrow-repeat"></i> Попробуйте пройти тренажер еще раз
+                                        </p>
+                                    }
+                                </div>
+                            </div>
+                        }
+
+                        <div class="text-center mt-4">
+                            @if (Model.Score < 70)
+                            {
+                                <a href="/Simulators/@Model.Simulator?.Id" class="btn btn-warning btn-lg">
+                                    <i class="bi bi-arrow-repeat"></i> Пройти еще раз
+                                </a>
+                            }
+                            <a href="/Public/Simulators/Index" class="btn btn-primary btn-lg">
+                                <i class="bi bi-list"></i> К списку тренажеров
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+            else
+            {
+                var currentStep = Model.Steps[Model.CurrentStep - 1];
+                var options = currentStep.Options.Split('\n', StringSplitOptions.RemoveEmptyEntries)
+                    .Select(o => o.Trim())
+                    .Where(o => !string.IsNullOrEmpty(o))
+                    .ToList();
+                
+                <div class="card mb-4 fade-in">
+                    <div class="card-header bg-primary text-white">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h2 class="h4 mb-0">@Model.Simulator?.Title</h2>
+                            <span class="badge bg-light text-dark">Шаг @Model.CurrentStep из @Model.TotalSteps</span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <!-- Прогресс-бар -->
+                        <div class="progress mb-4" style="height: 8px;">
+                            <div class="progress-bar bg-success progress-animate" role="progressbar" 
+                                 style="width: @((double)(Model.CurrentStep - 1) / Model.TotalSteps * 100)%;">
+                            </div>
+                        </div>
+                        
+                        @if (!string.IsNullOrEmpty(currentStep.Instruction))
+                        {
+                            <div class="alert alert-info instruction-box">
+                                <i class="bi bi-lightbulb"></i> @currentStep.Instruction
+                            </div>
+                        }
+
+                        <h5 class="mb-4 question-text">@currentStep.Question</h5>
+
+                        <form method="post" id="stepForm">
+                            <div class="mb-4">
+                                @foreach (var option in options)
+                                {
+                                    <div class="form-check mb-2 option-item">
+                                        <input class="form-check-input" type="radio" 
+                                               name="SelectedAnswer" value="@option" 
+                                               id="option_@option.GetHashCode()" required />
+                                        <label class="form-check-label" for="option_@option.GetHashCode()">
+                                            @option
+                                        </label>
+                                    </div>
+                                }
+                            </div>
+
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <button type="button" id="hintBtn" class="btn btn-outline-info">
+                                        <i class="bi bi-question-circle"></i> Подсказка
+                                    </button>
+                                    <button type="button" id="resetBtn" class="btn btn-outline-secondary ms-2" style="display: none;">
+                                        <i class="bi bi-arrow-repeat"></i> Сбросить выбор
+                                    </button>
+                                </div>
+                                <div>
+                                    <span id="timer" class="badge bg-secondary" style="font-size: 1rem; display: none;">
+                                        <i class="bi bi-clock"></i> <span id="timerSeconds">30</span> сек
+                                    </span>
+                                    <button type="submit" id="submitBtn" class="btn btn-primary btn-lg">
+                                        @(Model.CurrentStep == Model.TotalSteps ? "Завершить" : "Далее")
+                                        <i class="bi bi-arrow-right"></i>
+                                    </button>
+                                    <a href="/Public/Simulators/Index" class="btn btn-outline-secondary ms-2">
+                                        Прервать
+                                    </a>
+                                </div>
+                            </div>
+                        </form>
+                        
+                        <!-- Блок подсказки -->
+                        <div id="hintBox" class="alert alert-warning mt-3" style="display: none;">
+                            <i class="bi bi-lightbulb"></i> 
+                            <span id="hintText"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="text-muted text-center">
+                    <i class="bi bi-info-circle"></i> Внимательно читайте инструкцию перед ответом
+                </p>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    
+    <style>
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+    
+        .progress-animate {
+            transition: width 0.5s ease-in-out;
+        }
+    
+        .option-item {
+            transition: all 0.2s ease;
+            padding: 8px 12px;
+            border-radius: 8px;
+        }
+    
+        .option-item:hover {
+            background-color: #f0f0f0;
+            transform: translateX(5px);
+        }
+    
+        .instruction-box {
+            animation: pulse 2s infinite;
+        }
+    
+        .question-text {
+            font-size: 1.2rem;
+            line-height: 1.5;
+        }
+    
+        .score-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+            font-size: 2rem;
+            font-weight: bold;
+        }
+    
+        .score-success {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3);
+        }
+    
+        .score-danger {
+            background: linear-gradient(135deg, #dc3545, #fd7e14);
+            color: white;
+            box-shadow: 0 5px 15px rgba(220, 53, 69, 0.3);
+        }
+    
+        .score-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+        }
+    
+        .step-result {
+            transition: all 0.3s ease;
+        }
+    
+        .step-result:hover {
+            transform: translateX(5px);
+        }
+    
+        @@keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    
+        @@keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.8; }
+            100% { opacity: 1; }
+        }
+    </style>
+    
+    <script>
+        let timerInterval;
+        let timeLeft = 30;
+        let timerEnabled = true; // Включить таймер (true - включен)
+        
+        // Подсказки для каждого шага
+        const hints = @Html.Raw(Json.Serialize(Model.Steps.Select(s => s.Instruction ?? "Подумайте внимательно, ответ очевиден")));
+        
+        document.getElementById('hintBtn').addEventListener('click', function() {
+            var hintBox = document.getElementById('hintBox');
+            var hintText = document.getElementById('hintText');
+            var currentStep = @Model.CurrentStep - 1;
+            
+            hintText.textContent = hints[currentStep];
+            hintBox.style.display = 'block';
+            
+            setTimeout(function() {
+                hintBox.style.display = 'none';
+            }, 5000);
+        });
+        
+        // Подсветка выбранного варианта
+        document.querySelectorAll('.option-item').forEach(function(item) {
+            item.addEventListener('click', function() {
+                document.querySelectorAll('.option-item').forEach(function(opt) {
+                    opt.style.backgroundColor = '';
+                });
+                this.style.backgroundColor = '#e3f2fd';
+                
+                // Показать кнопку сброса
+                document.getElementById('resetBtn').style.display = 'inline-block';
+            });
+        });
+        
+        // Сброс выбора
+        document.getElementById('resetBtn')?.addEventListener('click', function() {
+            var radios = document.querySelectorAll('input[type="radio"]');
+            radios.forEach(function(radio) {
+                radio.checked = false;
+            });
+            document.querySelectorAll('.option-item').forEach(function(opt) {
+                opt.style.backgroundColor = '';
+            });
+            this.style.display = 'none';
+        });
+        
+        // Таймер (если включен)
+        if (timerEnabled) {
+            timerInterval = setInterval(function() {
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    document.getElementById('submitBtn').click();
+                } else {
+                    timeLeft--;
+                    document.getElementById('timerSeconds').textContent = timeLeft;
+                }
+            }, 1000);
+            document.getElementById('timer').style.display = 'inline-block';
+        }
+        
+        // Анимация появления вопроса
+        document.querySelector('.question-text')?.classList.add('fade-in');
+        
+        // Предупреждение при прерывании
+        document.querySelectorAll('.btn-outline-secondary').forEach(function(btn) {
+            btn.addEventListener('click', function(e) {
+                if (!confirm('Вы уверены, что хотите прервать тренировку? Прогресс не сохранится.')) {
+                    e.preventDefault();
+                }
+            });
+        });
+    </script>
+}

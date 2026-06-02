@@ -1,0 +1,198 @@
+@page "/Courses/{courseId}/Reviews"
+@model OnlineLearningSystem.Pages.Public.Courses.ReviewsModel
+@{
+    ViewData["Title"] = $"Отзывы о курсе: {Model.Reviews.CourseTitle}";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="display-6">Отзывы о курсе</h1>
+            <h5 class="text-muted">@Model.Reviews.CourseTitle</h5>
+        </div>
+        <a href="/Courses/@Model.Reviews.CourseId" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Назад к курсу
+        </a>
+    </div>
+
+    <div class="row">
+        <!-- Левая колонка - статистика -->
+        <div class="col-md-4 mb-4">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Рейтинг курса</h5>
+                </div>
+                <div class="card-body text-center">
+                    <h2 class="display-4">@Model.Reviews.AverageRating.ToString("F1")</h2>
+                    <div class="mb-2">
+                        @for (int i = 1; i <= 5; i++)
+                        {
+                            if (i <= Math.Round(Model.Reviews.AverageRating))
+                            {
+                                <i class="bi bi-star-fill text-warning"></i>
+                            }
+                            else
+                            {
+                                <i class="bi bi-star text-warning"></i>
+                            }
+                        }
+                    </div>
+                    <p class="text-muted">На основе @Model.Reviews.TotalRatings оценок</p>
+
+                    <hr />
+
+                    <!-- Распределение оценок -->
+                    @for (int i = 5; i >= 1; i--)
+                    {
+                        <div class="d-flex align-items-center mb-2">
+                            <span class="me-2" style="width: 30px;">@i <i class="bi bi-star-fill text-warning"></i></span>
+                            <div class="progress flex-grow-1" style="height: 8px;">
+                                <div class="progress-bar bg-warning" role="progressbar" 
+                                     style="width: @(Model.Reviews.TotalRatings > 0 ? (double)Model.Reviews.RatingDistribution[i] / Model.Reviews.TotalRatings * 100 : 0)%">
+                                </div>
+                            </div>
+                            <span class="ms-2" style="width: 30px;">@Model.Reviews.RatingDistribution[i]</span>
+                        </div>
+                    }
+
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <hr />
+                        <h6 class="mb-3">Ваша оценка</h6>
+                        <form method="post" asp-page-handler="Rate">
+                            <input type="hidden" name="courseId" value="@Model.Reviews.CourseId" />
+                            <div class="rating-stars mb-3">
+                                @for (int i = 1; i <= 5; i++)
+                                {
+                                    <button type="submit" name="UserRating" value="@i" class="btn btn-link p-0 me-1" style="font-size: 1.5rem; text-decoration: none;">
+                                        @if (Model.Reviews.UserRating?.HasRated == true && Model.Reviews.UserRating.Rating >= i)
+                                        {
+                                            <i class="bi bi-star-fill text-warning"></i>
+                                        }
+                                        else
+                                        {
+                                            <i class="bi bi-star text-warning"></i>
+                                        }
+                                    </button>
+                                }
+                            </div>
+                        </form>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Правая колонка - отзывы -->
+        <div class="col-md-8 mb-4">
+            <div class="card">
+                <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Отзывы</h5>
+                    <button type="button" class="btn btn-sm btn-light" data-bs-toggle="collapse" data-bs-target="#addReviewForm">
+                        <i class="bi bi-plus-circle"></i> Написать отзыв
+                    </button>
+                </div>
+                <div class="card-body">
+                    <!-- Форма добавления отзыва -->
+                    <div class="collapse mb-4" id="addReviewForm">
+                        <div class="card card-body bg-light">
+                            <h6>Оставить отзыв</h6>
+                            <form method="post" asp-page-handler="Review">
+                                <input type="hidden" name="courseId" value="@Model.Reviews.CourseId" />
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">Достоинства (необязательно)</label>
+                                    <input type="text" name="Pros" class="form-control" placeholder="Что понравилось?" />
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Недостатки (необязательно)</label>
+                                    <input type="text" name="Cons" class="form-control" placeholder="Что можно улучшить?" />
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Отзыв</label>
+                                    <textarea name="ReviewText" class="form-control" rows="3" required></textarea>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary">Отправить</button>
+                                <button type="button" class="btn btn-secondary" data-bs-toggle="collapse" data-bs-target="#addReviewForm">Отмена</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Список отзывов -->
+                    @if (!Model.Reviews.Reviews.Any())
+                    {
+                        <p class="text-muted text-center">Пока нет отзывов. Будьте первым!</p>
+                    }
+                    else
+                    {
+                        @foreach (var review in Model.Reviews.Reviews)
+                        {
+                            <div class="border-bottom mb-3 pb-3">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div class="d-flex">
+                                        @if (!string.IsNullOrEmpty(review.UserAvatar))
+                                        {
+                                            <img src="@review.UserAvatar" alt="Avatar" class="rounded-circle me-2" style="width: 40px; height: 40px; object-fit: cover;">
+                                        }
+                                        else
+                                        {
+                                            <div class="bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 40px; height: 40px;">
+                                                <i class="bi bi-person"></i>
+                                            </div>
+                                        }
+                                        <div>
+                                            <h6 class="mb-0">@review.UserName</h6>
+                                            <div class="mb-1">
+                                                @for (int i = 1; i <= 5; i++)
+                                                {
+                                                    if (i <= review.Rating)
+                                                    {
+                                                        <i class="bi bi-star-fill text-warning"></i>
+                                                    }
+                                                    else
+                                                    {
+                                                        <i class="bi bi-star text-warning"></i>
+                                                    }
+                                                }
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <small class="text-muted">@review.CreatedAt.ToString("dd.MM.yyyy")</small>
+                                </div>
+
+                                @if (!string.IsNullOrEmpty(review.Pros))
+                                {
+                                    <p class="mb-1"><span class="badge bg-success">+</span> @review.Pros</p>
+                                }
+                                @if (!string.IsNullOrEmpty(review.Cons))
+                                {
+                                    <p class="mb-1"><span class="badge bg-danger">-</span> @review.Cons</p>
+                                }
+                                <p class="mb-0">@review.ReviewText</p>
+
+                                @if (review.CanEdit)
+                                {
+                                    <div class="mt-2">
+                                        <form method="post" asp-page-handler="DeleteReview" class="d-inline">
+                                            <input type="hidden" name="reviewId" value="@review.Id" />
+                                            <input type="hidden" name="courseId" value="@Model.Reviews.CourseId" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Удалить отзыв?')">
+                                                <i class="bi bi-trash"></i> Удалить
+                                            </button>
+                                        </form>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+}

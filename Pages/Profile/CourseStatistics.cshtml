@@ -1,0 +1,186 @@
+@page
+@model OnlineLearningSystem.Pages.Profile.CourseStatisticsModel
+@{
+    ViewData["Title"] = $"Статистика курса: {Model.Statistics.CourseTitle}";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="display-6">Статистика курса</h1>
+            <h5 class="text-muted">@Model.Statistics.CourseTitle</h5>
+        </div>
+        <a asp-page="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Назад к профилю
+        </a>
+    </div>
+
+    <!-- Общая статистика -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <h6 class="card-title">Прогресс уроков</h6>
+                    <h2 class="mb-0">@Model.Statistics.CompletedLessons/@Model.Statistics.TotalLessons</h2>
+                    <div class="progress mt-2" style="height: 5px;">
+                        <div class="progress-bar bg-white" role="progressbar" 
+                             style="width: @Model.Statistics.LessonsProgress%;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <h6 class="card-title">Тесты</h6>
+                    <h2 class="mb-0">@Model.Statistics.CompletedTests/@Model.Statistics.TotalTests</h2>
+                    <div class="progress mt-2" style="height: 5px;">
+                        <div class="progress-bar bg-white" role="progressbar" 
+                             style="width: @Model.Statistics.TestsProgress%;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <h6 class="card-title">Средний балл</h6>
+                    <h2 class="mb-0">@Model.Statistics.AverageTestScore.ToString("F1")%</h2>
+                    <small>Лучший: @Model.Statistics.BestScore%</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card bg-warning text-dark">
+                <div class="card-body">
+                    <h6 class="card-title">Активность</h6>
+                    @if (Model.Statistics.FirstActivity.HasValue)
+                    {
+                        <p class="mb-0">
+                            <small>Первый вход: @Model.Statistics.FirstActivity.Value.ToString("dd.MM.yyyy")</small><br />
+                            <small>Последний: @Model.Statistics.LastActivity.Value.ToString("dd.MM.yyyy")</small>
+                        </p>
+                    }
+                    else
+                    {
+                        <p class="mb-0">Нет активности</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.Statistics.CompletedLessons == Model.Statistics.TotalLessons && 
+         Model.Statistics.CompletedTests == Model.Statistics.TotalTests &&
+         Model.Statistics.AverageTestScore >= 70)
+        {
+            <div class="text-center mb-4">
+                <a asp-page="Certificate" asp-route-courseId="@Model.Statistics.CourseId" class="btn btn-success btn-lg">
+                    <i class="bi bi-award"></i> Получить сертификат
+                </a>
+            </div>
+        }
+
+    <!-- Детали по урокам -->
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">Уроки</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Урок</th>
+                            <th>Статус</th>
+                            <th>Дата прохождения</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var lesson in Model.Statistics.Lessons)
+                        {
+                            <tr>
+                                <td>@lesson.LessonTitle</td>
+                                <td>
+                                    @if (lesson.IsCompleted)
+                                    {
+                                        <span class="badge bg-success">Пройден</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Не пройден</span>
+                                    }
+                                </td>
+                                <td>@(lesson.CompletedAt?.ToString("dd.MM.yyyy HH:mm") ?? "—")</td>
+                                <td>
+                                    <a href="/Lessons/@lesson.LessonId" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-play-circle"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Детали по тестам -->
+    <div class="card mb-4">
+        <div class="card-header bg-success text-white">
+            <h5 class="mb-0">Тесты</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Тест</th>
+                            <th>Попыток</th>
+                            <th>Лучший результат</th>
+                            <th>Последний</th>
+                            <th>Дата</th>
+                            <th>Статус</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var test in Model.Statistics.Tests)
+                        {
+                            <tr>
+                                <td>@test.TestTitle</td>
+                                <td>@test.Attempts</td>
+                                <td><strong>@test.BestScore%</strong></td>
+                                <td>@test.LastScore%</td>
+                                <td>@(test.LastAttempt?.ToString("dd.MM.yyyy") ?? "—")</td>
+                                <td>
+                                    @if (test.Passed)
+                                    {
+                                        <span class="badge bg-success">Пройден</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Не пройден</span>
+                                    }
+                                </td>
+                                <td>
+                                    <a href="/Tests/@test.TestId" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+}

@@ -1,0 +1,224 @@
+@page
+@model OnlineLearningSystem.Pages.Analytics.IndexModel
+@{
+    ViewData["Title"] = "Аналитика";
+}
+
+<div class="container mt-4">
+    <h1 class="display-6 mb-4">Аналитика платформы</h1>
+
+    <!-- Карточки с общей статистикой -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-primary">
+                <div class="card-body">
+                    <h5 class="card-title">Пользователи</h5>
+                    <p class="card-text display-6">@Model.Analytics.TotalUsers</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-success">
+                <div class="card-body">
+                    <h5 class="card-title">Курсы</h5>
+                    <p class="card-text display-6">@Model.Analytics.TotalCourses</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-info">
+                <div class="card-body">
+                    <h5 class="card-title">Уроки</h5>
+                    <p class="card-text display-6">@Model.Analytics.TotalLessons</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-warning">
+                <div class="card-body">
+                    <h5 class="card-title">Тесты</h5>
+                    <p class="card-text display-6">@Model.Analytics.TotalTests</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Активность пользователей -->
+    <div class="row mb-4">
+        <div class="col-md-4 mb-3">
+            <div class="card">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0">Активные сегодня</h5>
+                </div>
+                <div class="card-body">
+                    <h2 class="text-center">@Model.Analytics.ActiveUsersToday</h2>
+                    <p class="text-muted text-center">пользователей</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0">Активные за неделю</h5>
+                </div>
+                <div class="card-body">
+                    <h2 class="text-center">@Model.Analytics.ActiveUsersThisWeek</h2>
+                    <p class="text-muted text-center">пользователей</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0">Новые за месяц</h5>
+                </div>
+                <div class="card-body">
+                    <h2 class="text-center">@Model.Analytics.NewUsersThisMonth</h2>
+                    <p class="text-muted text-center">пользователей</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Статистика тестов -->
+    <div class="row mb-4">
+        <div class="col-md-6 mb-3">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">Статистика тестов</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Всего попыток:</strong> @Model.Analytics.TotalTestAttempts</p>
+                    <p><strong>Средний балл:</strong> @Model.Analytics.AverageTestScore.ToString("F1")%</p>
+                    <p><strong>Успешно сдано:</strong> @Model.Analytics.TestsPassed</p>
+                    <p><strong>Не сдано:</strong> @Model.Analytics.TestsFailed</p>
+                    <div class="progress mb-2">
+                        <div class="progress-bar bg-success" role="progressbar" 
+                             style="width: @(Model.Analytics.TotalTestAttempts > 0 ? (double)Model.Analytics.TestsPassed / Model.Analytics.TotalTestAttempts * 100 : 0)%">
+                            Успешно
+                        </div>
+                        <div class="progress-bar bg-danger" role="progressbar" 
+                             style="width: @(Model.Analytics.TotalTestAttempts > 0 ? (double)Model.Analytics.TestsFailed / Model.Analytics.TotalTestAttempts * 100 : 0)%">
+                            Не сдано
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Топ тестов -->
+        <div class="col-md-6 mb-3">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Популярные тесты</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Тест</th>
+                                    <th>Попыток</th>
+                                    <th>Ср. балл</th>
+                                    <th>Успешность</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var test in Model.Analytics.TopTests)
+                                {
+                                    <tr>
+                                        <td>@test.TestTitle</td>
+                                        <td>@test.Attempts</td>
+                                        <td>@test.AverageScore.ToString("F1")%</td>
+                                        <td>
+                                            <div class="progress" style="height: 20px;">
+                                                <div class="progress-bar bg-success" role="progressbar" 
+                                                     style="width: @test.PassRate%;">
+                                                    @test.PassRate.ToString("F0")%
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Статистика по курсам -->
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">Статистика по курсам</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Курс</th>
+                            <th>Уроков</th>
+                            <th>Тестов</th>
+                            <th>Студентов</th>
+                            <th>Завершили</th>
+                            <th>Процент</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var course in Model.Analytics.CourseStats)
+                        {
+                            <tr>
+                                <td>@course.CourseTitle</td>
+                                <td>@course.TotalLessons</td>
+                                <td>@course.TotalTests</td>
+                                <td>@course.EnrolledUsers</td>
+                                <td>@course.CompletedUsers</td>
+                                <td>
+                                    <div class="progress" style="height: 20px;">
+                                        <div class="progress-bar bg-success" role="progressbar" 
+                                             style="width: @course.CompletionRate%;">
+                                            @course.CompletionRate.ToString("F1")%
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Последние действия -->
+    <div class="card mb-4">
+        <div class="card-header bg-warning text-dark">
+            <h5 class="mb-0">Последние действия</h5>
+        </div>
+        <div class="card-body">
+            <div class="list-group">
+                @foreach (var activity in Model.Analytics.RecentActivity)
+                {
+                    <div class="list-group-item">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong>@activity.UserName</strong>
+                                @if (activity.ActivityType == "Урок")
+                                {
+                                    <span class="badge bg-info ms-2">Урок</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-success ms-2">Тест</span>
+                                }
+                                <span>— @activity.ActivityName</span>
+                            </div>
+                            <small class="text-muted">@activity.ActivityDate?.ToString("dd.MM.yyyy HH:mm")</small>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

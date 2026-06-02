@@ -1,0 +1,207 @@
+﻿@using Microsoft.EntityFrameworkCore
+@using OnlineLearningSystem.Models
+@using OnlineLearningSystem.Utilities
+@inject OnlineLearningSystem.Services.NotificationService _notificationService
+@inject OnlineLearningSystemContext _context
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Платформа обучения ИКМО</title>
+    
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <!-- Кастомные стили -->
+    <link rel="stylesheet" href="/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="/OnlineLearningSystem.styles.css" asp-append-version="true" />
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    
+    <style>
+        /* Принудительные стили для футера */
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        
+        main {
+            flex: 1 0 auto;
+            padding-bottom: 80px;
+        }
+        
+        footer {
+            flex-shrink: 0;
+            width: 100%;
+            background-color: #f8f9fa;
+            border-top: 1px solid #dee2e6;
+            padding: 20px 0;
+            margin-top: auto;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-light bg-light">
+            <div class="container">
+                <a class="navbar-brand" href="/">
+                    <img src="/images/logo.png" alt="Логотип ИКМО" style="height: 150px; width: auto;">
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" 
+                        aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav ms-auto align-items-lg-center">
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <!-- Главная доступна всем -->
+                            <li class="nav-item">
+                                <a class="nav-link" asp-page="/Index">Главная</a>
+                            </li>
+
+                            <!-- Курсы доступны только тем, кто может учиться -->
+                            @if (RoleHelper.CanLearn(User) && !User.IsInRole("manager"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-page="/Public/Courses/All">Каталог курсов</a>
+                                </li>
+                            }
+
+                            <!-- Тренажеры для всех, кроме аналитика -->
+                            @if (!User.IsInRole("analyst") && !User.IsInRole("manager") && User.Identity?.IsAuthenticated == true)
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-page="/Public/Simulators/Index">Тренажеры</a>
+                                </li>
+                            }
+
+                            <!-- Админка только для admin -->
+                            @if (User.IsInRole("admin"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-page="/Admin/Index">Администрирование</a>
+                                </li>
+                            }
+
+                            <!-- Управление пользователями для manager -->
+                            @if (User.IsInRole("manager"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-page="/Admin/Users/Index">Управление пользователями</a>
+                                </li>
+                            }
+
+                            <!-- Управление тренажерами для manager, teacher -->
+                            @if (User.IsInRole("manager") || User.IsInRole("teacher"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-page="/Admin/Simulators/Index">Управление тренажерами</a>
+                                </li>
+                            }
+
+                            <!-- Управление контентом для admin, manager, teacher -->
+                            @if (User.IsInRole("manager") || User.IsInRole("teacher"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-page="/Admin/Courses/Index">Управление курсами</a>
+                                </li>
+                            }
+
+                            <!-- Аналитика для admin и analyst -->
+                            @if (User.IsInRole("admin") || User.IsInRole("analyst"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-page="/Analytics/Index">Аналитика</a>
+                                </li>
+                            }
+
+                            <!-- Уведомления для всех -->
+                            <li class="nav-item position-relative">
+                                <a class="nav-link" asp-page="/Notifications/Index">
+                                    <i class="bi bi-bell fs-5"></i>
+                                    @{
+                                        if (User.Identity?.IsAuthenticated == true)
+                                        {
+                                            var userEmail = User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value;
+                                            var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == userEmail);
+                                            if (user != null)
+                                            {
+                                                var unreadCount = await _notificationService.GetUnreadCountAsync(user.Id);
+                                                if (unreadCount > 0)
+                                                {
+                                                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.7rem;">
+                                                        @unreadCount
+                                                    </span>
+                                                }
+                                            }
+                                        }
+                                    }
+                                </a>
+                            </li>
+
+                            <!-- Профиль и выход -->
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="bi bi-person-circle me-2" style="font-size: 1.2rem;"></i>
+                                    @{
+                                        var userName = User.Identity.Name ?? User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value;
+                                    }
+                                    <span class="ms-1">@userName</span>
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                                    <li>
+                                        <a class="dropdown-item" asp-page="/Profile/Index">
+                                            <i class="bi bi-person me-2"></i>Профиль
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <a class="dropdown-item text-danger" asp-page="/Logout">
+                                            <i class="bi bi-box-arrow-right me-2"></i>Выход
+                                        </a>
+                                    </li>
+                                </ul>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-page="/Login">Вход</a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <div class="container">
+            @RenderBody()
+        </div>
+    </main>
+
+    <footer>
+        <div class="container text-center">
+            &copy; 2026 - Платформа обучения ИКМО
+        </div>
+    </footer>
+
+    <!-- Скрипты -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

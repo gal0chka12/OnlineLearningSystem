@@ -1,0 +1,85 @@
+﻿@page
+@{
+    ViewData["Title"] = "Платформа обучения ИКМО";
+}
+
+<div class="row mb-5">
+    <div class="col-md-8 mx-auto text-center">
+        <h1 class="display-4 mb-4">Добро пожаловать на платформу обучения ИКМО</h1>
+        <p class="lead text-muted mb-4">
+            Система онлайн-обучения и цифровых тренажёров для сотрудников Избирательной комиссии Московской области
+        </p>
+        @if (!User.Identity?.IsAuthenticated == true)
+        {
+            <a asp-page="/Login" class="btn btn-primary btn-lg px-5">Войти в систему</a>
+        }
+        else
+        {
+            <a asp-page="/Public/Courses/All" class="btn btn-primary btn-lg px-5">Перейти к курсам</a>
+        }
+    </div>
+</div>
+
+    <!-- Карточки с преимуществами -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm border-0">
+                <div class="card-body text-center p-4">
+                    <div class="rounded-circle bg-primary bg-opacity-10 p-3 d-inline-block mb-3">
+                        <i class="bi bi-book" style="font-size: 2rem; color: #2196F3;"></i>
+                    </div>
+                    <h5 class="card-title fw-bold">Онлайн-курсы</h5>
+                    <p class="card-text text-muted">
+                        Доступ к обучающим материалам 24/7 с любого устройства
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm border-0">
+                <div class="card-body text-center p-4">
+                    <div class="rounded-circle bg-success bg-opacity-10 p-3 d-inline-block mb-3">
+                        <i class="bi bi-pencil" style="font-size: 2rem; color: #4CAF50;"></i>
+                    </div>
+                    <h5 class="card-title fw-bold">Тестирование</h5>
+                    <p class="card-text text-muted">
+                        Проверка знаний с автоматическим подсчетом результатов
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm border-0">
+                <div class="card-body text-center p-4">
+                    <div class="rounded-circle bg-warning bg-opacity-10 p-3 d-inline-block mb-3">
+                        <i class="bi bi-graph-up" style="font-size: 2rem; color: #FF9800;"></i>
+                    </div>
+                    <h5 class="card-title fw-bold">Отслеживание прогресса</h5>
+                    <p class="card-text text-muted">
+                        Личный кабинет с историей обучения и результатами
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Информация о системе -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card bg-light border-0">
+                <div class="card-body p-4">
+                    <h5 class="card-title fw-bold mb-3">О системе</h5>
+                    <p class="card-text">
+                        Платформа разработана для повышения эффективности обучения сотрудников ИКМО. 
+                        Система позволяет расширить охват обучением всех сотрудников независимо от их местонахождения, 
+                        обеспечить круглосуточную доступность материалов и автоматизировать процессы учёта результатов.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+}

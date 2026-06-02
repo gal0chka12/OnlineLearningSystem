@@ -1,0 +1,48 @@
+@page
+@model OnlineLearningSystem.Pages.Admin.Courses.EditModel
+@{
+    ViewData["Title"] = "Редактирование курса";
+}
+
+<div class="container mt-4">
+    <h1 class="display-6 mb-4">Редактирование курса</h1>
+
+    <div class="row">
+        <div class="col-md-6">
+            <form method="post">
+                <input type="hidden" asp-for="Input.Id" />
+
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Input.Title" class="form-label"></label>
+                    <input asp-for="Input.Title" class="form-control" />
+                    <span asp-validation-for="Input.Title" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Input.Description" class="form-label"></label>
+                    <textarea asp-for="Input.Description" class="form-control" rows="5"></textarea>
+                    <span asp-validation-for="Input.Description" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Input.CreatedBy" class="form-label">Автор курса</label>
+                    <select asp-for="Input.CreatedBy" class="form-select" asp-items="Model.Users">
+                        <option value="">-- Выберите автора --</option>
+                    </select>
+                    <span asp-validation-for="Input.CreatedBy" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <button type="submit" class="btn btn-primary">Сохранить</button>
+                    <a asp-page="Index" class="btn btn-secondary">Отмена</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
